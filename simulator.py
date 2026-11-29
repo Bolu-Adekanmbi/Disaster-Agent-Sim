@@ -12,6 +12,7 @@ class Simulator:
         self.actor_count = 0
 
         self.move_count = 0  # Might be better handled in the world class since we might end up with multiple worlds and actors in parallel with different move counts, but ok for now
+        self.successful_move_count = 0
 
     def add_world(self, world):
         self.world.append(world)
@@ -41,9 +42,9 @@ class Simulator:
 
     def sim_step(self, world, actor):
         next_move = actor.next_move(world)
-        world.update(next_move)
-
         self.move_count += 1
+        if world.update(next_move):
+            self.successful_move_count += 1
 
     def print_world(self, world):
         for row in world.get_grid():

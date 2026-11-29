@@ -36,6 +36,8 @@ The simulator class should have the ability to run 1 step, or continuously run e
 
 The simulator class should keep track of the number of moves the agent has made as well.
 
+Track both attempted moves (turns, representing time) and successful moves. Focus on successful moves for current movement progress, while keeping attempts available for later evaluation and training.
+
 Simulator class ideas:
 - go back (revert world state to previous state)
 - figuring out when the agent is going to go in a loop (perhaps using an algorithm to detect cycles in the world state/agent move <- especially when the agent is deterministic and doesn't have either randomness or memory of previous search paths to inspire informed change in decision-making)

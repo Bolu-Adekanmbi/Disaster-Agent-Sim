@@ -10,6 +10,7 @@ def world_gen():
     )
 
     fireville1.print_world()
+    fireville1.save("fireville1.csv")
 
 
 def test():

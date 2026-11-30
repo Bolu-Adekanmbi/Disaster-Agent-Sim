@@ -1,5 +1,7 @@
 # Phase 1
 
+For the broader project vision and full versus partial information, see [Vision.md](Vision.md). The current player movement model is an initial experiment toward that vision.
+
 Right now the idea I have is this:
 
 We have a simulator class that is in charge of running the simulation.

@@ -3,6 +3,15 @@ from agent import Actor
 from simulator import Simulator
 
 
+def world_gen():
+    fireville1 = World("Fireville", None)
+    fireville1.generate_world(
+        width=20, height=10, dispatch_vehicles=3, fire_percentage=15
+    )
+
+    fireville1.print_world()
+
+
 def test():
     sim = Simulator()
 
@@ -49,4 +58,5 @@ def test():
 
 if __name__ == "__main__":
     # main()
-    test()
+    # test()
+    world_gen()

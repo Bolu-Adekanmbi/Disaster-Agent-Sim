@@ -54,13 +54,23 @@ def process_config(config):
 
 
 class World:
-    def __init__(self, name, config):
+    def __init__(self, name, config=None):
         self.name = name
-        self.map_config = process_config(config)
-        self.grid = self.map_config.get("grid")
+        self.map_config = process_config(config) if config is not None else {}
+        self.grid = self.map_config.get("grid", [])
         self.player_start = self.map_config.get("player_start")
         self.player_location = self.player_start
         self.player = None  # Perhaps with the simulator managing player matching there isn't a need for storing player in World
+
+    def generate_world(self, width, height, dispatch_vehicles, fire_percentage, *, rng=None):
+        """Replace the current grid with a newly generated truck/fire world."""
+        grid = generate_world(width, height, dispatch_vehicles, fire_percentage, rng=rng)
+        self.grid = grid
+        self.map_config = {"grid": grid}
+        self.player_start = None
+        self.player_location = None
+        self.player = None
+        return grid
 
     def get_player_start(self):
         return self.player_start
@@ -83,8 +93,12 @@ class World:
     def get_grid(self):
         return self.grid
 
+    def print_world(self):
+        for row in self.grid:
+            print(row)
+
     def update(self, move):
-        if not isinstance(move, Move):
+        if not isinstance(move, Move) or self.player_location is None:
             return False
 
         row, column = self.player_location
@@ -107,3 +121,61 @@ class World:
 
     def __str__(self):
         return f"World: {self.name}\nPlayer Start: {self.player_start}\nPlayer: {self.player}"
+
+
+def generate_world(width, height, dispatch_vehicles, fire_percentage, *, rng=None):
+    """Generate a grid with one connected initial fire and randomly placed trucks.
+
+    Percentage applies to all cells; its cell count is rounded to the nearest
+    integer (half up) and at least one cell is on fire. Pass a random.Random
+    instance as rng to reproduce a particular world.
+    """
+    import math
+    import random
+
+    for name, value in (("width", width), ("height", height),
+                        ("dispatch_vehicles", dispatch_vehicles)):
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise TypeError(f"{name} must be an integer")
+    if width < 1 or height < 1:
+        raise ValueError("width and height must be positive")
+    if dispatch_vehicles < 0:
+        raise ValueError("dispatch_vehicles must not be negative")
+    if (not isinstance(fire_percentage, (int, float))
+            or isinstance(fire_percentage, bool)):
+        raise TypeError("fire_percentage must be a number")
+    if not math.isfinite(fire_percentage) or not 0 <= fire_percentage <= 100:
+        raise ValueError("fire_percentage must be between 0 and 100")
+
+    cells = [(row, column) for row in range(height) for column in range(width)]
+    fire_count = max(1, math.floor(len(cells) * (fire_percentage / 100) + 0.5))
+    if fire_count + dispatch_vehicles > len(cells):
+        raise ValueError("not enough non-fire cells for the dispatch vehicles")
+
+    rng = rng if rng is not None else random
+    source = rng.choice(cells)
+    fire = {source}
+    frontier = set()
+
+    def add_neighbors(cell):
+        row, column = cell
+        for neighbor in ((row - 1, column), (row + 1, column),
+                         (row, column - 1), (row, column + 1)):
+            r, c = neighbor
+            if 0 <= r < height and 0 <= c < width and neighbor not in fire:
+                frontier.add(neighbor)
+
+    add_neighbors(source)
+    while len(fire) < fire_count:
+        cell = rng.choice(sorted(frontier))
+        frontier.remove(cell)
+        fire.add(cell)
+        add_neighbors(cell)
+
+    grid = [[" " for _ in range(width)] for _ in range(height)]
+    for row, column in fire:
+        grid[row][column] = "f"
+    available = [cell for cell in cells if cell not in fire]
+    for row, column in rng.sample(available, dispatch_vehicles):
+        grid[row][column] = "T"
+    return grid

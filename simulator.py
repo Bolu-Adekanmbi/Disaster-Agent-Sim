@@ -47,5 +47,4 @@ class Simulator:
             self.successful_move_count += 1
 
     def print_world(self, world):
-        for row in world.get_grid():
-            print(row)
+        world.print_world()

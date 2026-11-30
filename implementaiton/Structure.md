@@ -22,7 +22,7 @@ The agent chooses a move based on what it can see. The four directions are reusa
 
 The simulator passes the move to the world. The world checks each cell along the move for validity, including collisions and boundaries, and either updates to a legal state or rejects the move without changing the world. The world owns this validation so move validity is enforced once, not separately in both the agent and world.
 
-For now, moves are only up, down, left, and right, with an optional magnitude. `=` means traversable. When the player leaves a location, that location becomes `=` and remains traversable.
+For the existing CSV/player movement experiment, moves are only up, down, left, and right, with an optional magnitude. `=` means traversable in that experiment. Randomly generated worlds instead use a space (`" "`) for empty cells; truck movement has not been implemented. When the player leaves a location, that location becomes `=` and remains traversable.
 
 In the future, moves could include pathfinding to an entity or location, carrying things, and other modifiers.
 

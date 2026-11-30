@@ -1,5 +1,9 @@
+import csv
 import random
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from scene import World, generate_world
 
@@ -21,6 +25,18 @@ class WorldGenerationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             world.generate_world(1, 1, 1, 100)
         self.assertIs(world.get_grid(), grid)
+
+    def test_save_writes_grid_and_preserves_empty_cells(self):
+        world = World("random")
+        grid = world.generate_world(4, 3, 2, 25, rng=random.Random(42))
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("scene.__file__", str(Path(directory) / "scene.py")):
+                path = world.save("test2.csv")
+                self.assertEqual(path, Path(directory) / "saved_worlds" / "test2.csv")
+                with path.open(newline="", encoding="utf-8") as file:
+                    self.assertEqual(list(csv.reader(file)), grid)
+                with self.assertRaises(ValueError):
+                    world.save("../outside.csv")
 
     def test_dimensions_counts_and_connected_fire(self):
         grid = generate_world(11, 7, 5, 30, rng=random.Random(42))

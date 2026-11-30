@@ -93,6 +93,22 @@ class World:
     def get_grid(self):
         return self.grid
 
+    def save(self, filename):
+        """Save the current grid as a CSV in the saved_worlds directory."""
+        filename = Path(filename)
+        if filename.name != str(filename) or filename.name in ("", ".", ".."):
+            raise ValueError("filename must be a file name without a directory")
+        if filename.suffix.lower() != ".csv":
+            raise ValueError("filename must end in .csv")
+        if not self.grid:
+            raise ValueError("cannot save a blank world")
+        directory = Path(__file__).resolve().parent / "saved_worlds"
+        directory.mkdir(exist_ok=True)
+        path = directory / filename
+        with path.open("w", newline="", encoding="utf-8") as file:
+            csv.writer(file).writerows(self.grid)
+        return path
+
     def print_world(self):
         for row in self.grid:
             print(row)

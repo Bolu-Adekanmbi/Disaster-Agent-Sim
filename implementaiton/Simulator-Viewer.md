@@ -1,0 +1,9 @@
+# Simulator and viewer
+
+Use Python's World and Simulator for the simulation state and logic, with a FastAPI API for requests from a TypeScript/React browser viewer. The viewer renders the current world and relevant information such as the turn count. When the user clicks Step, the viewer requests one turn; the API calls the simulator and returns the updated state for the viewer to display.
+
+Start with a local viewer and one simulation. The viewer redraws after each completed turn. Follow single-step controls with Run at a modifiable interval (0.5 seconds by default) and Pause.
+
+For sharing with multiple people, isolated instances for each person may make sense. There isn't currently a clear vision for multiple people watching the same simulation at the same time, though it might be relevant later.
+
+Saving and sharing a simulation is a longer-term question. Perhaps save the initial state and the moves or world changes at each turn, then let a viewer or media player replay them, rather than saving every state. Random fire spread and other changes must also be captured or reproducible for the replay to match.

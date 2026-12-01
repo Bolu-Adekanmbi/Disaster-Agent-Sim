@@ -32,5 +32,7 @@ Include the moveset "suppress" with target cell coordinate, if the target cell i
 
 track cells (area) burned in the world, number of turns the world has gone through (turns represent a unit of time), (I will add more metrics later for agents to reason with and find the optimal strategy for)
 
-5. Some way of viewing changes <- maybe a small GUI or html showcasing how it spreads/changes
+5. Browser viewer for seeing how the world spreads and changes. Display the current state and redraw after each completed turn; the world and simulator hold the actual logic.
+
+Start with one-step/turn increments. Immediately after that, add a run function that shows each step at 0.5 second intervals by default, with a modifiable interval, and a pause button.
 

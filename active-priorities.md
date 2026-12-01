@@ -8,13 +8,17 @@ Simple fire spread rule: at each turn there is some chance that one adjacent cel
 
 Border cells cannot catch fire
 
+The outermost cells are boundaries; fire and trucks are generated inside the boundary.
+
+For now, fire keeps burning until suppressed. Each outermost fire cell has a chance to spread each turn, such as 30%; keep the probability easy to tune.
+
 spreads one turn at a time
 
 2. Give truck movements and suppression tacticts
 
-At the start of the simulation, the generated fire does not move, the trucks have a turn first (one movement/supression if near a fire, if not just one movement), then the fire spreads, then this process repeats.
+At the start of the simulation, the generated fire does not move, the trucks have a turn first, then the fire spreads, then this process repeats. A truck may move once and suppress an adjacent fire in the same turn. It can also suppress an adjacent fire without moving, including when it is surrounded by fire.
 
-Places that have caught fire will be marked as burned x, can't catch fire again
+Fire that has been suppressed is marked as burned `x` and cannot catch fire again.
 
 Trucks can move to adjacent cells that are empty or have been burned and put out "x"
 

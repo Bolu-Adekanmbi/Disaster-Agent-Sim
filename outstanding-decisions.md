@@ -16,5 +16,4 @@
 ### Worlds and experiments
 
 - #idea In the future we should have world/scenario creation; for now, experiments use random generation.
-- #idea A CSV file might be relevant for saving specific experiments we want to repeat or worlds we want to retry again.
 - #idea Consider world-based grounding: select a rectangle of the real world and turn that representation into what we are looking for.

@@ -6,4 +6,8 @@ Simulator tests cover the meta level: tracking agents and worlds, and keeping tr
 
 Each attempted move takes a turn and represents some unit of real-world time, so track attempts as well as successful moves. Focus mainly on successful moves for now, and keep attempts available for later evaluation or training.
 
-Start with the tests together in `tests/`. As the suite grows, split into `world` and `simulator` tests.
+Start with the tests together in `tests/`.
+
+## Future ideas
+
+- #idea As the suite grows, split into `world` and `simulator` tests.

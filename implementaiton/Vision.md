@@ -26,8 +26,8 @@ Wildfire spread could be one starting disaster type or aspect, with many more to
 
 Consider population density, potential loss and damage to people and buildings, building exposure, materials, and vulnerability. Agents might not have access to the spread probabilities, but could receive vegetation indices, building types, and other typical command center data.
 
-## Longer-term visualization and participation
+## Future ideas
 
-Allow a user to drag a rectangle on a map and turn that area into a grid with buildings and other features. Building footprints and height data could create a generic representation, potentially shown as an open-world 2D pixel art view so people can see how things progress. Consider isometric rendering or transparency for things behind buildings.
+- #idea Allow a user to drag a rectangle on a map and turn that area into a grid with buildings and other features. Building footprints and height data could create a generic representation, potentially shown as an open-world 2D pixel art view so people can see how things progress. Consider isometric rendering or transparency for things behind buildings.
 
-Add people, vehicle limits, and the ability to inspect things over time. This could also be partly a game: people could try dispatching resources themselves, compare with agents, and potentially provide data about how the best performers solve the situation.
+- #idea Add people, vehicle limits, and the ability to inspect things over time. This could also be partly a game: people could try dispatching resources themselves, compare with agents, and potentially provide data about how the best performers solve the situation.

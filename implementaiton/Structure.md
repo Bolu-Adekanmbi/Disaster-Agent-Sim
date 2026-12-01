@@ -24,8 +24,6 @@ The simulator passes the move to the world. The world checks each cell along the
 
 For the existing CSV/player movement experiment, moves are only up, down, left, and right, with an optional magnitude. `=` means traversable in that experiment. Randomly generated worlds instead use a space (`" "`) for empty cells; truck movement has not been implemented. When the player leaves a location, that location becomes `=` and remains traversable.
 
-In the future, moves could include pathfinding to an entity or location, carrying things, and other modifiers.
-
 Moves (for now): <-- focus is just getting to a particular location, so the moves are just simple movement in the grid
 - up, down, left, right (no turning or diagonal movement just yet)
 
@@ -40,13 +38,6 @@ The simulator class should keep track of the number of moves the agent has made 
 
 Track both attempted moves (turns, representing time) and successful moves. Focus on successful moves for current movement progress, while keeping attempts available for later evaluation and training.
 
-Simulator class ideas:
-- go back (revert world state to previous state)
-- figuring out when the agent is going to go in a loop (perhaps using an algorithm to detect cycles in the world state/agent move <- especially when the agent is deterministic and doesn't have either randomness or memory of previous search paths to inspire informed change in decision-making)
-- store multiple agents and run all their next steps (so this is longer term interaction between multiple agents and potentially the ability to work together)
-- running multiple worlds with the same agent to evaluate performance of the agent across different scenarios **OR** running multiple agents with the same world to evaluate performance of different agents on the same scenario
-- Simulate class might have some benchmarking capabilities or maybe I should make that a separate class that is in charge of benchmarking the agent's performance but can call the simulator class in different cotexts (specifications like number of agents, etc.)
-- Benchmarking might also be important for evaluating agents that are non-deterministic and we can run multiple simulations to see how well they perform on average, or if they are able to resolve the scenario at all.
 
 ---
 
@@ -57,3 +48,14 @@ The world class should definitely store information regarding player position, d
 The world class should also be able to respond whether or not it is solved. So the simulator class can call the is_solved method of the world class to determine if the agent has resolved things, whether to take another step, or if there are no more valid moves to make.
 
 World class should also be able to be updated based on the agent's next step. So the simulator class may run something like next_step, but within that we have something like world.update(agent.next_step()) to update the world state based on the agent's decision.
+
+## Future ideas
+
+- #idea In the future, moves could include pathfinding to an entity or location, carrying things, and other modifiers.
+
+- #idea go back (revert world state to previous state)
+- #idea figuring out when the agent is going to go in a loop (perhaps using an algorithm to detect cycles in the world state/agent move <- especially when the agent is deterministic and doesn't have either randomness or memory of previous search paths to inspire informed change in decision-making)
+- #idea store multiple agents and run all their next steps (so this is longer term interaction between multiple agents and potentially the ability to work together)
+- #idea running multiple worlds with the same agent to evaluate performance of the agent across different scenarios **OR** running multiple agents with the same world to evaluate performance of different agents on the same scenario
+- #idea Simulate class might have some benchmarking capabilities or maybe I should make that a separate class that is in charge of benchmarking the agent's performance but can call the simulator class in different cotexts (specifications like number of agents, etc.)
+- #idea Benchmarking might also be important for evaluating agents that are non-deterministic and we can run multiple simulations to see how well they perform on average, or if they are able to resolve the scenario at all.

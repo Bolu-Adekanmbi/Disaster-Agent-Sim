@@ -15,7 +15,7 @@ def process_config(config):
 
     with path.open(mode="r", newline="", encoding="utf-8-sig") as file:
         try:
-            grid = [row for row in csv.reader(file) if row]
+            grid = [row for row in csv.reader(file, strict=True) if row]
         except csv.Error as error:
             raise ValueError(f"Invalid CSV in world config {path}: {error}") from error
 
@@ -33,24 +33,25 @@ def process_config(config):
         for column_index, cell in enumerate(row)
         if cell == "p"
     ]
-    if len(player_positions) != 1:
+    if len(player_positions) > 1:
         raise ValueError(
-            f"World config must contain exactly one player start 'p', found {len(player_positions)}: {path}"
+            f"World config can contain at most one player start 'p', found {len(player_positions)}: {path}"
         )
 
-    if height < 3 or width < 3:
-        raise ValueError(f"World config must be at least 3 rows by 3 columns: {path}")
+    # Keep the original player experiment's boundary rules. Wildfire grids
+    # have no player and can use the full rectangle, including its edges.
+    if player_positions:
+        if height < 3 or width < 3:
+            raise ValueError(f"World config must be at least 3 rows by 3 columns: {path}")
+        boundary_cells = (
+            grid[0] + grid[-1]
+            + [row[0] for row in grid[1:-1]]
+            + [row[-1] for row in grid[1:-1]]
+        )
+        if any(cell != "#" for cell in boundary_cells):
+            raise ValueError(f"World config must have '#' on every outer boundary cell: {path}")
 
-    boundary_cells = (
-        grid[0]
-        + grid[-1]
-        + [row[0] for row in grid[1:-1]]
-        + [row[-1] for row in grid[1:-1]]
-    )
-    if any(cell != "#" for cell in boundary_cells):
-        raise ValueError(f"World config must have '#' on every outer boundary cell: {path}")
-
-    return {"grid": grid, "player_start": player_positions[0]}
+    return {"grid": grid, "player_start": player_positions[0] if player_positions else None}
 
 
 class World:

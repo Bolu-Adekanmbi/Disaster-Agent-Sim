@@ -34,4 +34,3 @@ track cells (area) burned in the world, number of turns the world has gone throu
 
 5. Some way of viewing changes <- maybe a small GUI or html showcasing how it spreads/changes
 
-6. CSV Loading world needs to be fixed so taking the config in the scene file needs to be fixed.

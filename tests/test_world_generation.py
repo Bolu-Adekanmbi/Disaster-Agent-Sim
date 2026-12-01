@@ -35,8 +35,22 @@ class WorldGenerationTests(unittest.TestCase):
                 self.assertEqual(path, Path(directory) / "saved_worlds" / "test2.csv")
                 with path.open(newline="", encoding="utf-8") as file:
                     self.assertEqual(list(csv.reader(file)), grid)
+                loaded = World("loaded", path)
+                self.assertEqual(loaded.get_grid(), grid)
+                self.assertIsNone(loaded.get_player_start())
                 with self.assertRaises(ValueError):
                     world.save("../outside.csv")
+
+    def test_load_small_wildfire_and_reject_malformed_grids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "world.csv"
+            path.write_text("f\n", encoding="utf-8")
+            self.assertEqual(World("small", path).get_grid(), [["f"]])
+            for contents in ("", "f,T\n \n", '"unterminated\n'):
+                with self.subTest(contents=contents):
+                    path.write_text(contents, encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        World("bad", path)
 
     def test_dimensions_counts_and_connected_fire(self):
         grid = generate_world(11, 7, 5, 30, rng=random.Random(42))

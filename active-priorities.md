@@ -6,11 +6,11 @@ Real focus:
 
 Simple fire spread rule: at each turn there is some chance that one adjacent cell (maybe take in an arg for the probability of next cell spread) (non-deterministic can be bottom, left, right, top, etc.) will catch fire. Make the random generator be seeded for reproducibility.
 
-Border cells cannot catch fire
-
-The outermost cells are boundaries; fire and trucks are generated inside the boundary.
+Every cell in the wildfire CSV grid is valid map space, including the outermost cells. Fire and trucks cannot spread or move beyond the grid. A `#` border is not required for wildfire worlds.
 
 For now, fire keeps burning until suppressed. Each outermost fire cell has a chance to spread each turn, such as 30%; keep the probability easy to tune.
+
+Fire cannot spread to a cell occupied by a truck.
 
 spreads one turn at a time
 

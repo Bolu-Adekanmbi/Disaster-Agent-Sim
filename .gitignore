@@ -223,3 +223,9 @@ __marimo__/
 # Extra
 # Removing the backup files for csvi
 *~
+
+# Browser viewer build artifacts
+viewer/node_modules/
+viewer/dist/
+*.tsbuildinfo
+.venv/

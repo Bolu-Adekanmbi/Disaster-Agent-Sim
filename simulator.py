@@ -46,5 +46,11 @@ class Simulator:
         if world.update(next_move):
             self.successful_move_count += 1
 
+    def wildfire_step(self):
+        """Advance one wildfire turn; simulation rules are not implemented yet."""
+        if self.current_world is None:
+            raise ValueError("Cannot advance without a current world")
+        self.move_count += 1
+
     def print_world(self, world):
         world.print_world()

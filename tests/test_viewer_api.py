@@ -1,0 +1,41 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import httpx
+
+from scene import World
+from viewer_api import create_app
+
+
+class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
+    async def test_generated_world_and_steps(self):
+        client = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test")
+        initial = (await client.get('/api/state')).json()
+        self.assertEqual(initial['turn'], 0)
+        self.assertEqual((len(initial['grid']), len(initial['grid'][0])), (10, 20))
+        self.assertEqual(sum(row.count('T') for row in initial['grid']), 3)
+        self.assertGreater(sum(row.count('f') for row in initial['grid']), 0)
+        for turn in (1, 2):
+            response = await client.post('/api/step')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {**initial, 'turn': turn})
+        self.assertEqual((await client.get('/api/state')).json()['turn'], 2)
+
+    async def test_loaded_world_is_rendered_and_remains_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'world.csv'
+            path.write_text('f,T\n ,f\n', encoding='utf-8')
+            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(World('Loaded', path))), base_url='http://test')
+            self.assertEqual((await client.post('/api/step')).json(), {
+                'name': 'Loaded', 'grid': [['f', 'T'], [' ', 'f']], 'turn': 1,
+            })
+
+    async def test_instances_are_independent(self):
+        first, second = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test"), httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test")
+        await first.post('/api/step')
+        self.assertEqual((await second.get('/api/state')).json()['turn'], 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

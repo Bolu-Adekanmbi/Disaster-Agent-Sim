@@ -2,7 +2,7 @@
 
 The agent is the reasoning that controls and disseminates ideas and strategies to truck entities. The current wildfire grid represents trucks as `T`; truck movement and suppression still need to be implemented.
 
-For the current work, make each truck its own entity object, with an ID, location, and information about the cell underneath it. IDs for randomly generated trucks follow `truck-1`, `truck-2`, and so on, so that lookup works. Keep a collection so we know where all trucks are without looping through the grid each time. The grid also shows where the `T`s are. Keep the entity locations and grid aligned so they don't disagree. The moveset could describe the movement or action for an entity, while the world checks that the resulting state is valid.
+For the current work, make each truck its own entity object, with an ID, location, and information about the cell underneath it. IDs for randomly generated trucks follow `truck-1`, `truck-2`, and so on, so that lookup works. When reading a CSV, read the grid row by row and assign IDs one at a time in the same format. Keep a collection so we know where all trucks are without looping through the grid each time. The grid also shows where the `T`s are. Keep the entity locations and grid aligned so they don't disagree. The moveset could describe the movement or action for an entity, while the world checks that the resulting state is valid.
 
 This way, when we pass along the collection of entities to an agent or strategy, we don't have to go back to the grid and play matchmaker between which truck is where. The grid itself also shows where the `T`s are, so the viewer, fire spread, and world checks can see the world and entities together. Both representations have the location and need to stay synced.
 

@@ -8,7 +8,7 @@ Simple fire spread rule: at each turn there is some chance that one adjacent cel
 
 Every cell in the wildfire CSV grid is valid map space, including the outermost cells. Fire and trucks cannot spread or move beyond the grid. A `#` border is not required for wildfire worlds.
 
-For now, fire keeps burning until suppressed. Each outermost fire cell has a chance to spread each turn, such as 30%; keep the probability easy to tune.
+For now, fire keeps burning until suppressed. Each outermost fire cell has a chance to spread each turn, 10% by default; keep the probability easy to tune.
 
 Fire cannot spread to a cell occupied by a truck.
 

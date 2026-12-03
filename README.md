@@ -22,7 +22,7 @@ A blank world has an empty grid until `world.generate_world(...)` is called. The
 
 ## Local browser viewer
 
-The viewer runs one local simulation. Python owns the world and turn state; the browser requests and displays snapshots. Fire spread and truck actions are not implemented yet, so Step and Run currently advance only the turn counter.
+The viewer runs one local simulation. Python owns the world and turn state; the browser requests and displays snapshots. Step and Run advance fire spread one turn at a time. Truck actions and suppression are not implemented yet.
 
 Requires Python 3 and Node.js 18 or newer. From the project directory:
 
@@ -37,3 +37,7 @@ python viewer_api.py
 ```
 
 In a second terminal, run `cd viewer && npm run dev` and open the local URL printed by Vite. The API listens on `127.0.0.1:8000`; Vite forwards `/api` requests to it. The default world is generated at API startup. To view an existing CSV instead, start the API with `python viewer_api.py --world saved_worlds/test2.csv`. Restart the API to start a new simulation. Run advances after each completed request at the chosen interval (0.5 seconds by default); Pause prevents further requests, while an already requested turn may finish.
+
+Fire spread defaults to a 0.1 chance per eligible burning cell per turn. Each successful cell ignites one randomly selected adjacent empty cell; newly ignited cells wait until the next turn. Fire remains burning, and trucks, burned cells (`x`), and other nonempty cells cannot ignite. Grid edges are valid cells.
+
+For reproducible spread from a saved world, start the API with, for example, `python viewer_api.py --world saved_worlds/test2.csv --seed 42 --fire-spread-probability 0.1`. The probability is a number from 0 to 1. In Python, use `Simulator(seed=42, fire_spread_probability=0.1)` and call `wildfire_step()` once per turn; the probability may also be changed using `simulator.fire_spread_probability`. The seed controls spread, not random generation of the initial world.

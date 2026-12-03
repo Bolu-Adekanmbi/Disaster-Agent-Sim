@@ -110,6 +110,22 @@ class World:
             csv.writer(file).writerows(self.grid)
         return path
 
+    def spread_fire(self, probability, rng):
+        """Advance fire once, considering only cells burning at turn start."""
+        burning = [(r, c) for r, row in enumerate(self.grid)
+                   for c, cell in enumerate(row) if cell == "f"]
+        ignitions = set()
+        for row, column in burning:
+            neighbors = [(r, c) for r, c in ((row - 1, column), (row + 1, column),
+                                             (row, column - 1), (row, column + 1))
+                         if 0 <= r < len(self.grid) and 0 <= c < len(self.grid[r])
+                         and self.grid[r][c] == " "]
+            if neighbors and rng.random() < probability:
+                r, c = rng.choice(neighbors)
+                ignitions.add((r, c))
+        for row, column in ignitions:
+            self.grid[row][column] = "f"
+
     def print_world(self):
         for row in self.grid:
             print(row)

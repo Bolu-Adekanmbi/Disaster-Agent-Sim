@@ -1,5 +1,11 @@
+import math
+import random
+
+
 class Simulator:
-    def __init__(self):
+    def __init__(self, *, seed=None, fire_spread_probability=0.1):
+        self.rng = random.Random(seed)
+        self.fire_spread_probability = fire_spread_probability
         self.world = []
         self.actors = []
         self.current_world = None
@@ -13,6 +19,18 @@ class Simulator:
 
         self.move_count = 0  # Might be better handled in the world class since we might end up with multiple worlds and actors in parallel with different move counts, but ok for now
         self.successful_move_count = 0
+
+    @property
+    def fire_spread_probability(self):
+        return self._fire_spread_probability
+
+    @fire_spread_probability.setter
+    def fire_spread_probability(self, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError("fire spread probability must be a number")
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError("fire spread probability must be between 0 and 1")
+        self._fire_spread_probability = value
 
     def add_world(self, world):
         self.world.append(world)
@@ -47,9 +65,10 @@ class Simulator:
             self.successful_move_count += 1
 
     def wildfire_step(self):
-        """Advance one wildfire turn; simulation rules are not implemented yet."""
+        """Advance fire once after the (future) truck actions for this turn."""
         if self.current_world is None:
             raise ValueError("Cannot advance without a current world")
+        self.current_world.spread_fire(self.fire_spread_probability, self.rng)
         self.move_count += 1
 
     def print_world(self, world):

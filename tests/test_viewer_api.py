@@ -19,16 +19,19 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
         for turn in (1, 2):
             response = await client.post('/api/step')
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.json(), {**initial, 'turn': turn})
+            state = response.json()
+            self.assertEqual(state['turn'], turn)
+            self.assertGreaterEqual(sum(row.count('f') for row in state['grid']),
+                                    sum(row.count('f') for row in initial['grid']))
         self.assertEqual((await client.get('/api/state')).json()['turn'], 2)
 
-    async def test_loaded_world_is_rendered_and_remains_unchanged(self):
+    async def test_loaded_world_spreads_through_api(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'world.csv'
             path.write_text('f,T\n ,f\n', encoding='utf-8')
-            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(World('Loaded', path))), base_url='http://test')
+            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(World('Loaded', path), seed=42, fire_spread_probability=1)), base_url='http://test')
             self.assertEqual((await client.post('/api/step')).json(), {
-                'name': 'Loaded', 'grid': [['f', 'T'], [' ', 'f']], 'turn': 1,
+                'name': 'Loaded', 'grid': [['f', 'T'], ['f', 'f']], 'turn': 1,
             })
 
     async def test_instances_are_independent(self):

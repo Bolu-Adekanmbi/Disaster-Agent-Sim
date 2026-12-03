@@ -12,6 +12,10 @@ This avoids storing another copy of the entire grid just for information about a
 
 The agent and eventual strategy need information about the world and the entities they control so they can decide the moves for each one. The immediate focus is truck movement and suppression, with the later dispatch strategy in mind.
 
+Each move can include a subject ID for the entity that performs it. This lets the agent return an array of moves without separate move and ID pairings, and makes it possible to reference entities by ID when moves eventually come from an LLM strategy or custom architecture. Keep the entity collection keyed by ID for quick lookup, so the world can find the specific object when it applies a move.
+
+For now, `world.update(moves)` can process the array sequentially: look up the object for each move, then validate and apply it. One cell cannot have overlapping trucks. Sequential processing can make the outcome depend on the order of the moves; the question of moves happening in parallel is noted in [Fixes.md](Fixes.md).
+
 ## Future ideas
 
 - #idea The terrain of the truck's current cell could be accessible to the entity and agent, allowing terrain and entity interactions such as damaged areas affecting traversal time based on the entity's speed.

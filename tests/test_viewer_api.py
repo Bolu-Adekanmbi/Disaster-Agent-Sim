@@ -6,6 +6,7 @@ import httpx
 
 from scene import World
 from viewer_api import create_app
+from moves import LEFT, RIGHT, Move
 
 
 class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
@@ -29,7 +30,9 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'world.csv'
             path.write_text('f,T\n ,f\n', encoding='utf-8')
-            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(World('Loaded', path), seed=42, fire_spread_probability=1)), base_url='http://test')
+            app = create_app(World('Loaded', path), seed=42, fire_spread_probability=1)
+            app.state.simulator.truck_agent.next_moves = lambda world: [Move(LEFT, subject_id='truck-1')]
+            client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test')
             self.assertEqual((await client.post('/api/step')).json(), {
                 'name': 'Loaded', 'grid': [['f', 'T'], ['f', 'f']], 'turn': 1,
             })
@@ -38,6 +41,16 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
         first, second = httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test"), httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app()), base_url="http://test")
         await first.post('/api/step')
         self.assertEqual((await second.get('/api/state')).json()['turn'], 0)
+
+    async def test_step_displays_truck_movement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'world.csv'
+            path.write_text('f,T, \n', encoding='utf-8')
+            app = create_app(World('Loaded', path), fire_spread_probability=1)
+            app.state.simulator.truck_agent.next_moves = lambda world: [Move(RIGHT, subject_id='truck-1')]
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                self.assertEqual((await client.get('/api/state')).json()['grid'], [['f', 'T', ' ']])
+                self.assertEqual((await client.post('/api/step')).json()['grid'], [['f', 'f', 'T']])
 
 
 if __name__ == '__main__':

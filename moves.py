@@ -13,6 +13,7 @@ class Direction:
 class Move:
     direction: Direction
     magnitude: int = 1
+    subject_id: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.magnitude, int) or isinstance(self.magnitude, bool):

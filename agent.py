@@ -1,4 +1,6 @@
-from moves import Move, RIGHT
+import random
+
+from moves import DOWN, LEFT, RIGHT, UP, Move
 
 
 class Actor:
@@ -12,3 +14,11 @@ class Actor:
     def next_move(self, world):
         if world:
             return Move(RIGHT)
+
+
+class RandomTruckAgent:
+    """Temporary controller that proposes one random move per truck."""
+
+    def next_moves(self, world):
+        return [Move(random.choice((UP, DOWN, LEFT, RIGHT)), subject_id=truck_id)
+                for truck_id in world.trucks]

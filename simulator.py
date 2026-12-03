@@ -1,5 +1,6 @@
 import math
 import random
+from agent import RandomTruckAgent
 
 
 class Simulator:
@@ -19,6 +20,7 @@ class Simulator:
 
         self.move_count = 0  # Might be better handled in the world class since we might end up with multiple worlds and actors in parallel with different move counts, but ok for now
         self.successful_move_count = 0
+        self.truck_agent = RandomTruckAgent()
 
     @property
     def fire_spread_probability(self):
@@ -65,9 +67,11 @@ class Simulator:
             self.successful_move_count += 1
 
     def wildfire_step(self):
-        """Advance fire once after the (future) truck actions for this turn."""
+        """Apply truck actions in order, then advance fire once."""
         if self.current_world is None:
             raise ValueError("Cannot advance without a current world")
+        moves = self.truck_agent.next_moves(self.current_world)
+        self.current_world.update(moves)
         self.current_world.spread_fire(self.fire_spread_probability, self.rng)
         self.move_count += 1
 

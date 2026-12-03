@@ -1,6 +1,14 @@
 from pathlib import Path
 import csv
-from moves import Move
+from dataclasses import dataclass
+from moves import DOWN, LEFT, RIGHT, UP, Move
+
+
+@dataclass
+class Truck:
+    id: str
+    location: tuple[int, int]
+    underlying_cell: str = " "
 
 
 def process_config(config):
@@ -62,6 +70,15 @@ class World:
         self.player_start = self.map_config.get("player_start")
         self.player_location = self.player_start
         self.player = None  # Perhaps with the simulator managing player matching there isn't a need for storing player in World
+        self._create_trucks()
+
+    def _create_trucks(self):
+        self.trucks = {}
+        for row, cells in enumerate(self.grid):
+            for column, cell in enumerate(cells):
+                if cell == "T":
+                    truck_id = f"truck-{len(self.trucks) + 1}"
+                    self.trucks[truck_id] = Truck(truck_id, (row, column))
 
     def generate_world(self, width, height, dispatch_vehicles, fire_percentage, *, rng=None):
         """Replace the current grid with a newly generated truck/fire world."""
@@ -71,6 +88,7 @@ class World:
         self.player_start = None
         self.player_location = None
         self.player = None
+        self._create_trucks()
         return grid
 
     def get_player_start(self):
@@ -131,6 +149,10 @@ class World:
             print(row)
 
     def update(self, move):
+        if isinstance(move, (list, tuple)):
+            return [self._update_truck(item) for item in move]
+        if isinstance(move, Move) and move.subject_id is not None:
+            return self._update_truck(move)
         if not isinstance(move, Move) or self.player_location is None:
             return False
 
@@ -150,6 +172,26 @@ class World:
         self.grid[old_row][old_column] = "="
         self.grid[new_row][new_column] = "p"
         self.player_location = destination
+        return True
+
+    def _update_truck(self, move):
+        if not isinstance(move, Move) or move.subject_id not in self.trucks:
+            return False
+        if move.magnitude != 1 or move.direction not in (UP, DOWN, LEFT, RIGHT):
+            return False
+        truck = self.trucks[move.subject_id]
+        row, column = truck.location
+        new_row = row + move.direction.row_change
+        new_column = column + move.direction.column_change
+        if not (0 <= new_row < len(self.grid) and 0 <= new_column < len(self.grid[new_row])):
+            return False
+        cell = self.grid[new_row][new_column]
+        if cell not in (" ", "x"):
+            return False
+        self.grid[row][column] = truck.underlying_cell
+        truck.underlying_cell = cell
+        truck.location = (new_row, new_column)
+        self.grid[new_row][new_column] = "T"
         return True
 
     def __str__(self):

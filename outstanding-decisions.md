@@ -16,4 +16,4 @@
 ### Worlds and experiments
 
 - #idea In the future we should have world/scenario creation; for now, experiments use random generation.
-- #idea Consider world-based grounding: select a rectangle of the real world and turn that representation into what we are looking for.
+- #idea Consider world-based grounding: select a rectangle of the real world and turn that representation into what we are looking for. For the 3D appearance, there's some inspiration from google map's 3D view of the buildings with some smoothing at the edges (or not), and then flat 2d roads, perhaps at stage 1 at the very least to get the buildings themselves off the ground.

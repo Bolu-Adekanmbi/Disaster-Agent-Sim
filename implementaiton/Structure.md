@@ -26,6 +26,8 @@ The simulator passes the move to the world. The world checks each cell along the
 
 For the existing CSV/player movement experiment, moves are only up, down, left, and right, with an optional magnitude. `=` means traversable in that experiment. Randomly generated worlds instead use a space (`" "`) for empty cells; truck movement has not been implemented. When the player leaves a location, that location becomes `=` and remains traversable.
 
+Keep the player-based movement working for now if it doesn't affect the truck work too much. The current focus is the agent controlling entities, but the older movement may be helpful for flexibility in the longer-term vision.
+
 Moves (for now): <-- focus is just getting to a particular location, so the moves are just simple movement in the grid
 - up, down, left, right (no turning or diagonal movement just yet)
 

@@ -2,6 +2,8 @@
 
 For the broader project vision and full versus partial information, see [Vision.md](Vision.md). The current player movement model is an initial experiment toward that vision.
 
+For the current thinking on truck entities, their locations, and the 2D grid, see [Entities.md](Entities.md) and [Worlds.md](Worlds.md).
+
 Right now the idea I have is this:
 
 We have a simulator class that is in charge of running the simulation.

@@ -2,13 +2,13 @@
 
 Real focus:
 
-1. Decide suppression and turn representation
+1. Implement suppression and turn representation
 
-The intended rule is that a truck may move once and suppress an adjacent fire in the same turn, or suppress without moving, including when surrounded by fire. Fire that has been suppressed becomes burned `x` and cannot catch fire again. A suppress move could use a target cell coordinate; if the target is not on fire, nothing happens.
+Each turn is an abstract unit of time. Each truck can choose one action per turn: move, suppress an adjacent fire, or take no action. Not all trucks have to move in a particular turn; one truck can move while another suppresses. After the trucks act, the fire spreads, then the viewer displays the resulting world state.
 
-Consider returning two states, one after movements and one after suppression, so the viewer can see the truck move first and the fire be put out. If both happen before the world updates, the viewer could just see the fire already gone and the truck moved. Putting that logic in the viewer would compromise the idea that the viewer shows the state given to it by the simulator. This needs a decision.
+Fire that has been suppressed becomes burned `x` and cannot catch fire again. A suppress move could use a target cell coordinate; if the target is not on fire, nothing happens. A truck can suppress without moving, including when surrounded by fire.
 
-Also decide what should happen if a movement is invalid but suppression is possible. Part of the goal is improving the agent's reasoning as a whole, not just solving this specific problem. If it can get away with invalid moves and still get a reward through suppressing fire, it may not be trained in a robust, generalized way.
+Separating movement and suppression into different turns means the agent must consider the trade-off between moving to a more critical point and suppressing a fire in front of it. The viewer shows the world state given to it by the simulator, without implementing movement or suppression logic.
 
 2. Incorporate a simple dispatch strategy -> nearest fire cell
 

@@ -4,6 +4,8 @@ Use Python's World and Simulator for the simulation state and logic, with a Fast
 
 Start with a local viewer and one simulation. The viewer redraws after each completed turn. Follow single-step controls with Run at a modifiable interval (0.5 seconds by default) and Pause.
 
+For now, each truck chooses one action or takes no action per turn, then fire spreads. The viewer displays the resulting state from the simulator. Movement and suppression are separate actions, so each can be seen in its own turn.
+
 ## Future ideas
 - #idea Options picker menu for picking some of the starting values that are modifiable such as fire spread probability, number of trucks, size of grid, fire percentage stuff, etc.
 

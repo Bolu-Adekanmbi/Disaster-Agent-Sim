@@ -6,9 +6,11 @@ Real focus:
 
 Each turn is an abstract unit of time. Each truck can choose one action per turn: move, suppress an adjacent fire, or take no action. Not all trucks have to move in a particular turn; one truck can move while another suppresses. After the trucks act, the fire spreads, then the viewer displays the resulting world state.
 
-Fire that has been suppressed becomes burned `x` and cannot catch fire again. A suppress move could use a target cell coordinate; if the target is not on fire, nothing happens. A truck can suppress without moving, including when surrounded by fire.
+Fire that has been suppressed becomes burned `x` and cannot catch fire again. A suppress action has the truck's subject ID and a target cell coordinate. It can target an adjacent fire, including diagonally, because we want to simulate radial dispersal of water around the truck rather than only up, down, left, and right. If the target is not on fire, nothing happens. A truck can suppress before moving, including when surrounded by fire.
 
 Separating movement and suppression into different turns means the agent must consider the trade-off between moving to a more critical point and suppressing a fire in front of it. The viewer shows the world state given to it by the simulator, without implementing movement or suppression logic.
+
+To test the suppression mechanic, add suppress to the random truck agent's mix of options alongside movement. It won't make a targeted approach to stop the fire, but it creates opportunities to see suppression take place. If fire surrounds the grid, random suppression may eventually put out fires and leave burned cells.
 
 2. Incorporate a simple dispatch strategy -> nearest fire cell
 

@@ -11,3 +11,4 @@ Start with the tests together in `tests/`.
 ## Future ideas
 
 - #idea As the suite grows, split into `world` and `simulator` tests.
+- #idea Keep a random truck agent for testing new features, terrain, or changes without making substantial changes to existing logical strategies. Allow the percentage likelihood of each action to be set for specific tests: for example, 100% movement, 100% suppression, or 30% movement and 70% suppression. As more actions are added, adjust their likelihoods to exercise specific outcomes.

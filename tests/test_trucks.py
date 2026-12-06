@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 from agent import RandomTruckAgent
-from moves import DOWN, LEFT, RIGHT, UP, Direction, Move
+from moves import DOWN, LEFT, RIGHT, UP, Direction, Move, Suppress
+from unittest.mock import patch
 from scene import World
 from simulator import Simulator
 
@@ -62,11 +63,11 @@ class TruckTests(unittest.TestCase):
         multiple = self.load(['T T T'])
         moves = RandomTruckAgent().next_moves(multiple)
         self.assertEqual([move.subject_id for move in moves], list(multiple.trucks))
-        self.assertTrue(all(move.direction in (UP, DOWN, LEFT, RIGHT) for move in moves))
+        self.assertTrue(all(isinstance(move, (Move, Suppress)) for move in moves))
         world = self.load(['fT '])
         moves = RandomTruckAgent().next_moves(world)
         self.assertEqual([move.subject_id for move in moves], ['truck-1'])
-        self.assertIn(moves[0].direction, (UP, DOWN, LEFT, RIGHT))
+        self.assertIsInstance(moves[0], (Move, Suppress))
         sim = Simulator(fire_spread_probability=1)
         sim.add_world(world)
         sim.truck_agent.next_moves = lambda world: [Move(RIGHT, subject_id='truck-1')]
@@ -74,6 +75,65 @@ class TruckTests(unittest.TestCase):
         self.assertEqual(world.grid, [list('ffT')])
         self.assertEqual(world.trucks['truck-1'].location, (0, 2))
         self.assert_synced(world)
+
+    def test_suppress_each_adjacent_fire_while_surrounded(self):
+        for row in range(3):
+            for column in range(3):
+                if (row, column) == (1, 1):
+                    continue
+                with self.subTest(target=(row, column)):
+                    world = self.load(['fff', 'fTf', 'fff'])
+                    self.assertTrue(world.update(Suppress('truck-1', (row, column))))
+                    self.assertEqual(world.grid[row][column], 'x')
+                    self.assertEqual(world.trucks['truck-1'].location, (1, 1))
+                    self.assert_synced(world)
+
+    def test_invalid_suppression(self):
+        world = self.load(['T f', ' xf', 'fff'])
+        before = [row[:] for row in world.grid]
+        for subject, target in [('missing', (1, 0)), ('truck-1', (-1, 0)),
+                                ('truck-1', (0, 3)), ('truck-1', (2, 0)),
+                                ('truck-1', (0, 0)), ('truck-1', (0, 1)),
+                                ('truck-1', (1, 1)), ('truck-1', (True, 1)),
+                                ('truck-1', (0,)), ('truck-1', None)]:
+            with self.subTest(subject=subject, target=target):
+                self.assertFalse(world.update(Suppress(subject, target)))
+                self.assertEqual(world.grid, before)
+                self.assert_synced(world)
+
+    def test_one_action_per_truck_and_sequential_actions(self):
+        world = self.load(['T fT'])
+        actions = [Move(RIGHT, subject_id='truck-1'), Suppress('truck-1', (0, 2)),
+                   Suppress('truck-2', (0, 2)), Move(LEFT, subject_id='truck-2')]
+        self.assertEqual(world.update(actions), [True, False, True, False])
+        self.assertEqual(world.grid, [list(' TxT')])
+        self.assert_synced(world)
+        world = self.load(['Tf '])
+        self.assertEqual(world.update([Move(LEFT, subject_id='truck-1'),
+                                       Suppress('truck-1', (0, 1))]), [False, False])
+        self.assertEqual(world.grid, [list('Tf ')])
+
+    def test_random_agent_chooses_action_then_direction_or_target(self):
+        world = self.load(['T T'])
+        with patch('agent.random.choice', side_effect=[True, RIGHT, False, (-1, 1)]) as choice:
+            actions = RandomTruckAgent().next_moves(world)
+        self.assertEqual(actions, [Move(RIGHT, subject_id='truck-1'), Suppress('truck-2', (-1, 3))])
+        self.assertEqual(choice.call_args_list[0].args[0], (True, False))
+        self.assertEqual(choice.call_args_list[1].args[0], (UP, DOWN, LEFT, RIGHT))
+        self.assertEqual(choice.call_args_list[2].args[0], (True, False))
+        self.assertEqual(set(choice.call_args_list[3].args[0]),
+                         {(r, c) for r in (-1, 0, 1) for c in (-1, 0, 1)} - {(0, 0)})
+
+    def test_suppression_before_fire_spread_and_burned_cell_stays_burned(self):
+        world = self.load(['Tf '])
+        sim = Simulator(fire_spread_probability=1)
+        sim.add_world(world)
+        sim.truck_agent.next_moves = lambda world: [Suppress('truck-1', (0, 1))]
+        sim.wildfire_step()
+        self.assertEqual(world.grid, [list('Tx ')])
+        self.assertTrue(world.update(Move(RIGHT, subject_id='truck-1')))
+        self.assertTrue(world.update(Move(RIGHT, subject_id='truck-1')))
+        self.assertEqual(world.grid, [list(' xT')])
 
 
 if __name__ == '__main__':

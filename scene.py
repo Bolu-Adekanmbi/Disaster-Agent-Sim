@@ -1,7 +1,7 @@
 from pathlib import Path
 import csv
 from dataclasses import dataclass
-from moves import DOWN, LEFT, RIGHT, UP, Move
+from moves import DOWN, LEFT, RIGHT, UP, Move, Suppress
 
 
 @dataclass
@@ -150,7 +150,18 @@ class World:
 
     def update(self, move):
         if isinstance(move, (list, tuple)):
-            return [self._update_truck(item) for item in move]
+            acted = set()
+            results = []
+            for item in move:
+                subject = item.subject_id if isinstance(item, (Move, Suppress)) else None
+                if not isinstance(subject, str) or subject not in self.trucks or subject in acted:
+                    results.append(False)
+                    continue
+                acted.add(subject)
+                results.append(self._update_truck(item))
+            return results
+        if isinstance(move, Suppress):
+            return self._update_truck(move)
         if isinstance(move, Move) and move.subject_id is not None:
             return self._update_truck(move)
         if not isinstance(move, Move) or self.player_location is None:
@@ -175,11 +186,25 @@ class World:
         return True
 
     def _update_truck(self, move):
-        if not isinstance(move, Move) or move.subject_id not in self.trucks:
-            return False
-        if move.magnitude != 1 or move.direction not in (UP, DOWN, LEFT, RIGHT):
+        if (not isinstance(move, (Move, Suppress)) or not isinstance(move.subject_id, str)
+                or move.subject_id not in self.trucks):
             return False
         truck = self.trucks[move.subject_id]
+        if isinstance(move, Suppress):
+            target = move.target
+            if (not isinstance(target, tuple) or len(target) != 2
+                    or any(type(coordinate) is not int for coordinate in target)):
+                return False
+            row, column = target
+            truck_row, truck_column = truck.location
+            if (max(abs(row - truck_row), abs(column - truck_column)) != 1
+                    or not (0 <= row < len(self.grid) and 0 <= column < len(self.grid[row]))
+                    or self.grid[row][column] != "f"):
+                return False
+            self.grid[row][column] = "x"
+            return True
+        if move.magnitude != 1 or move.direction not in (UP, DOWN, LEFT, RIGHT):
+            return False
         row, column = truck.location
         new_row = row + move.direction.row_change
         new_column = column + move.direction.column_change

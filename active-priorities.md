@@ -4,7 +4,7 @@ Real focus:
 
 1. Incorporate a simple dispatch strategy -> nearest fire cell
 
-(still not sure about the strategy json or a function or whatever, especially given the LLM reasoning aspect for the future) either way the very first version that will be passed to agent in regards to the wildfire situation will be to find the nearest fire cell using A*, once we are beside the nearest fire cell we supress it, we don't go on top of the fire, we go beside then surpress it. Minimizing horizontal spread, so rather than continuining horizontally when given the choice we try and keep the fire to a line by cutting it off vertically, as much as we can in that theoretical line. A very simple strategy.
+(still not sure about the strategy json or a function or whatever, especially given the LLM reasoning aspect for the future) either way the very first version that will be passed to agent in regards to the wildfire situation will be to find the nearest reachable fire cell using A*. Once we are beside the nearest fire cell we suppress it; we don't go on top of the fire. For now, use the top/left tie-breaker described in [Strategy-Reasoning.md](implementaiton/Strategy-Reasoning.md).
 
 Although most times each truck may have a different nearest fire, multiple trucks could be equidistant from a target fire cell and all make progress towards it. Perhaps a cell currently being targeted could be made unavailable to the other trucks, or perhaps that is another strategy worth experimenting with. For naive testing, let them all hone in on the closest fire, then look for their nearest fire again as soon as one puts it out. This could create a chain reaction where the next nearest is also equidistant, though it may resolve as the nearest fires for each truck become different.
 

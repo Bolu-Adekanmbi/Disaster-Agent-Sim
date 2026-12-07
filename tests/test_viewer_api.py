@@ -61,6 +61,16 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((await client.post('/api/step')).json(),
                                  {'name': 'Loaded', 'grid': [['T', 'x', ' ']], 'turn': 1})
 
+    async def test_nearest_fire_strategy_through_api(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'world.csv'
+            path.write_text('T, , ,f\n', encoding='utf-8')
+            app = create_app(World('Loaded', path), fire_spread_probability=0)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                self.assertEqual((await client.post('/api/step')).json()['grid'], [[' ', 'T', ' ', 'f']])
+                self.assertEqual((await client.post('/api/step')).json()['grid'], [[' ', ' ', 'T', 'f']])
+                self.assertEqual((await client.post('/api/step')).json()['grid'], [[' ', ' ', 'T', 'x']])
+
 
 if __name__ == '__main__':
     unittest.main()

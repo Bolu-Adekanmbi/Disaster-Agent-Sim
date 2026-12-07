@@ -1,6 +1,6 @@
 import math
 import random
-from agent import RandomTruckAgent
+from agent import NearestFireAgent
 
 
 class Simulator:
@@ -20,7 +20,7 @@ class Simulator:
 
         self.move_count = 0  # Might be better handled in the world class since we might end up with multiple worlds and actors in parallel with different move counts, but ok for now
         self.successful_move_count = 0
-        self.truck_agent = RandomTruckAgent()
+        self.truck_agent = NearestFireAgent()
 
     @property
     def fire_spread_probability(self):

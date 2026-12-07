@@ -37,3 +37,5 @@ The ghost world also verifies the steps using the same rules as the real world. 
 ## Future ideas
 
 - #idea Consider breaking ties between adjacent cells based on their relative position to the next fire. Later, consider the nearness of a chain of end positions to the next three or four fires, so the agent can look ahead at its path when making a decision.
+
+- #idea some strategy that focuses on outer layer containment. I'm noticing a bunch of cases where instead of prioritizing longer term spread, the nearest fire agent just chases behind the fire,rather than trying to work from outside to in. This probably means that the outside is definitely not the nearest relative to after tackling one layer outside, but making sure outer layers are burned means that we can contain and work inwards later

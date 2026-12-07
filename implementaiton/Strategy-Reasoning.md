@@ -28,6 +28,8 @@ For each turn, the agent takes the current world as an argument, makes a tempora
 
 For each truck in order, an A* function takes the copied world and the current truck, whose `(row, column)` location provides the starting point, and returns the next action toward the nearest reachable fire. Append that action and apply it to the copied world using the regular `world.update([next_move])`, so the next truck reasons from the result. After all trucks have been considered, return the array; the simulator applies it to the main world, then fire spreads and the viewer receives the resulting state.
 
+In the local implementation being developed, the A* logic is within `NearestFireAgent`'s `_next_action()` used by `next_moves()`. Keep it there for now and separate it into a reusable function if another agent needs it.
+
 Using the regular world update on the copy means that, as we add ways of updating the main world, those changes can also transfer to the internal lookahead. If the internal representation were just another array, we would need a separate way to update it for each action, which could quickly get complex and messy as actions become more complex. Each truck already stores the terrain under its current cell. This ghost lookahead world must be independent of the main world, including its grid and entities, and reflect the current world at the start of each turn.
 
 The ghost world also verifies the steps using the same rules as the real world. The trade-off is that the copied world has functionality we don't use during lookahead, but that doesn't seem like a substantial downside compared with reusing what we already have.

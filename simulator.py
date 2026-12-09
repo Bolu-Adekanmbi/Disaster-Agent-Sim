@@ -66,10 +66,15 @@ class Simulator:
         if world.update(next_move):
             self.successful_move_count += 1
 
+    def is_complete(self):
+        return self.current_world is not None and self.current_world.get_cells_on_fire() == 0
+
     def wildfire_step(self):
         """Apply truck actions in order, then advance fire once."""
         if self.current_world is None:
             raise ValueError("Cannot advance without a current world")
+        if self.is_complete():
+            return
         moves = self.truck_agent.next_moves(self.current_world)
         self.current_world.update(moves)
         self.current_world.spread_fire(self.fire_spread_probability, self.rng)

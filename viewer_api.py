@@ -21,7 +21,7 @@ def create_app(world=None, *, seed=None, fire_spread_probability=0.1):
     def snapshot():
         current = simulator.current_world
         return {"name": current.name, "grid": [row[:] for row in current.get_grid()],
-                "turn": simulator.move_count}
+                "turn": simulator.move_count, "complete": simulator.is_complete()}
 
     @app.get("/api/state")
     async def get_state():

@@ -71,6 +71,21 @@ class World:
         self.player_location = self.player_start
         self.player = None  # Perhaps with the simulator managing player matching there isn't a need for storing player in World
         self._create_trucks()
+        self._initialize_counts()
+
+    def _initialize_counts(self):
+        self.world_size = sum(len(row) for row in self.grid)
+        self.cells_on_fire = sum(row.count("f") for row in self.grid)
+        self.cells_burned = sum(row.count("x") for row in self.grid)
+
+    def get_world_size(self):
+        return self.world_size
+
+    def get_cells_on_fire(self):
+        return self.cells_on_fire
+
+    def get_cells_burned(self):
+        return self.cells_burned
 
     def _create_trucks(self):
         self.trucks = {}
@@ -89,6 +104,7 @@ class World:
         self.player_location = None
         self.player = None
         self._create_trucks()
+        self._initialize_counts()
         return grid
 
     def get_player_start(self):
@@ -143,6 +159,7 @@ class World:
                 ignitions.add((r, c))
         for row, column in ignitions:
             self.grid[row][column] = "f"
+        self.cells_on_fire += len(ignitions)
 
     def print_world(self):
         for row in self.grid:
@@ -202,6 +219,8 @@ class World:
                     or self.grid[row][column] != "f"):
                 return False
             self.grid[row][column] = "x"
+            self.cells_on_fire -= 1
+            self.cells_burned += 1
             return True
         if move.magnitude != 1 or move.direction not in (UP, DOWN, LEFT, RIGHT):
             return False

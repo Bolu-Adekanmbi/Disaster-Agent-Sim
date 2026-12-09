@@ -33,7 +33,7 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
             app.state.simulator.truck_agent.next_moves = lambda world: [Move(LEFT, subject_id='truck-1')]
             client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test')
             self.assertEqual((await client.post('/api/step')).json(), {
-                'name': 'Loaded', 'grid': [['f', 'T'], ['f', 'f']], 'turn': 1,
+                'name': 'Loaded', 'grid': [['f', 'T'], ['f', 'f']], 'turn': 1, 'complete': False,
             })
 
     async def test_instances_are_independent(self):
@@ -59,7 +59,23 @@ class ViewerApiTests(unittest.IsolatedAsyncioTestCase):
             app.state.simulator.truck_agent.next_moves = lambda world: [Suppress('truck-1', (0, 1))]
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
                 self.assertEqual((await client.post('/api/step')).json(),
-                                 {'name': 'Loaded', 'grid': [['T', 'x', ' ']], 'turn': 1})
+                                 {'name': 'Loaded', 'grid': [['T', 'x', ' ']], 'turn': 1, 'complete': True})
+
+    async def test_completion_and_repeated_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'world.csv'
+            for contents, initially_complete in [('T,x\n', True), ('T,f\n', False)]:
+                path.write_text(contents, encoding='utf-8')
+                app = create_app(World('Loaded', path), fire_spread_probability=0)
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+                    initial = (await client.get('/api/state')).json()
+                    self.assertEqual(initial['complete'], initially_complete)
+                    final = (await client.post('/api/step')).json()
+                    self.assertTrue(final['complete'])
+                    self.assertEqual(final['turn'], 0 if initially_complete else 1)
+                    for _ in range(2):
+                        self.assertEqual((await client.post('/api/step')).json(), final)
+                        self.assertEqual((await client.get('/api/state')).json(), final)
 
     async def test_nearest_fire_strategy_through_api(self):
         with tempfile.TemporaryDirectory() as directory:

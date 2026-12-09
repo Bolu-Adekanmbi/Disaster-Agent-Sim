@@ -1,4 +1,4 @@
-export interface WorldState { name: string; grid: string[][]; turn: number }
+export interface WorldState { name: string; grid: string[][]; turn: number; complete: boolean }
 
 async function request(path: string, method = 'GET'): Promise<WorldState> {
   const response = await fetch(path, { method });

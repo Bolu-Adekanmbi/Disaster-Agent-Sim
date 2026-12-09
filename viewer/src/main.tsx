@@ -16,7 +16,7 @@ function App() {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
-    try { setWorld(await step()); setError(''); }
+    try { const state = await step(); setWorld(state); if (state.complete) setRunning(false); setError(''); }
     catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); setRunning(false); }
     finally { inFlight.current = false; setBusy(false); }
   }, []);
@@ -32,7 +32,7 @@ function App() {
     <header><h1>Wildfire viewer</h1></header>
     <section className="panel" aria-label="Simulation controls">
       <div className="status"><div><span>WORLD</span><strong>{world?.name ?? 'Loading…'}</strong></div><div><span>TURN</span><strong aria-live="polite">{world?.turn ?? '—'}</strong></div></div>
-      <div className="controls"><button onClick={advance} disabled={!world || running || busy}>Step</button><button onClick={() => setRunning(true)} disabled={!world || running || busy || !validInterval}>Run</button><button className="secondary" onClick={() => setRunning(false)} disabled={!running}>Pause</button><label>Interval (seconds)<input type="number" min="0.01" step="0.1" value={interval} onChange={e => setIntervalValue(e.target.value)} /></label></div>
+      <div className="controls"><button onClick={advance} disabled={!world || world.complete || running || busy}>Step</button><button onClick={() => setRunning(true)} disabled={!world || world.complete || running || busy || !validInterval}>Run</button><button className="secondary" onClick={() => setRunning(false)} disabled={!running}>Pause</button><label>Interval (seconds)<input type="number" min="0.01" step="0.1" value={interval} onChange={e => setIntervalValue(e.target.value)} /></label></div>
       {!validInterval && <p className="error">Enter an interval greater than zero.</p>}
       {error && <p className="error" role="alert">{error} — check that the API is running.</p>}
     </section>

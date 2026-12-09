@@ -8,13 +8,16 @@ from simulator import Simulator
 
 class FireSpreadTests(unittest.TestCase):
     def world(self, rows):
-        world = World("fire")
-        world.grid = [list(row) for row in rows]
-        return world
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "world.csv"
+        path.write_text("".join(",".join(row) + "\n" for row in rows), encoding="utf-8")
+        return World("fire", path)
 
     def simulator(self, world, probability=1, seed=4):
         simulator = Simulator(seed=seed, fire_spread_probability=probability)
         simulator.add_world(world)
+        simulator.truck_agent.next_moves = lambda world: []
         return simulator
 
     def test_one_cell_per_source_and_new_fire_waits(self):

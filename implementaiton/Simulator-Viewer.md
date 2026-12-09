@@ -6,6 +6,8 @@ Start with a local viewer and one simulation. The viewer redraws after each comp
 
 For now, each truck chooses one action or takes no action per turn, then fire spreads. The viewer displays the resulting state from the simulator. Movement and suppression are separate actions, so each can be seen in its own turn.
 
+The simulator checks the world's live fire count and stops advancing when it reaches zero. The API returns a completion status with the world state; the viewer stops automatic Run and disables Step and Run. The API stays available for future reset, new world, or previous-state features.
+
 ## Future ideas
 - #idea Options picker menu for picking some of the starting values that are modifiable such as fire spread probability, number of trucks, size of grid, fire percentage stuff, etc.
 

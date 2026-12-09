@@ -6,6 +6,8 @@ Entity objects can exist alongside the array without requiring a node-based stru
 
 For now, the key idea is to save specific worlds as starting points and load them to run simulations. Reproducing the random truck movement is not important: the random experiment was just to showcase entity movement, not a permanent strategy.
 
+The world tracks general size and wildfire information, including `cells_on_fire` for live fire and `cells_burned` for cells put out. Initialize the counts when generating or loading a world and update them as cells change. Incrementing burned cells on suppression keeps the count even when a truck later stands on a burned cell. Getters can expose the counts to the simulator.
+
 ## Future ideas
 
 - #idea exploring the possibility of passing in the world type in CSV when loading config so we know how to handle different types of worlds, or actually we might just have one parser that works with all worlds since this isn't really the focus and things will change quite drastically very quickly once we do 3d implementation and real world constraints and it isn't the focus feature.

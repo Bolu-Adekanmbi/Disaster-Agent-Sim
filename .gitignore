@@ -229,3 +229,10 @@ viewer/node_modules/
 viewer/dist/
 *.tsbuildinfo
 .venv/
+
+# Local map scenes
+/saved_scenes/
+
+# Browser test output
+/viewer/test-results/
+/viewer/playwright-report/

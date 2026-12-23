@@ -1,14 +1,18 @@
-"""Local HTTP interface to one simulator instance."""
+"""Local HTTP interface for the map viewer and simulation experiments."""
 import argparse
 from threading import Lock
 
 from fastapi import FastAPI
 
+from map_api import ROOT, map_routes
 from scene import World
 from simulator import Simulator
 
 
-def create_app(world=None, *, seed=None, fire_spread_probability=0.1):
+def create_app(
+    world=None, *, seed=None, fire_spread_probability=0.1,
+    scene_directory=ROOT / "saved_scenes", search=None,
+):
     if world is None:
         world = World("Wildfire")
         world.generate_world(width=20, height=10, dispatch_vehicles=3, fire_percentage=15)
@@ -34,6 +38,7 @@ def create_app(world=None, *, seed=None, fire_spread_probability=0.1):
             simulator.wildfire_step()
             return snapshot()
 
+    app.include_router(map_routes(scene_directory=scene_directory, search=search))
     return app
 
 

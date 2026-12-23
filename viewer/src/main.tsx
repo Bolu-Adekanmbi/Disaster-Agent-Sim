@@ -1,44 +1,131 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getState, step, type WorldState } from './api';
+import { ApiError, listScenes, saveScene, type Bounds, type Scene } from './api';
+import { PlaceSearch } from './PlaceSearch';
+import { SceneMap, type MapView } from './SceneMap';
 import './style.css';
 
-function App() {
-  const [world, setWorld] = useState<WorldState | null>(null);
-  const [running, setRunning] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [interval, setIntervalValue] = useState('0.5');
-  const [error, setError] = useState('');
-  const inFlight = useRef(false);
+const debounceSetting = Number(import.meta.env.VITE_SEARCH_DEBOUNCE_MS ?? 300);
+const debounceMs = Number.isFinite(debounceSetting) && debounceSetting >= 0 ? debounceSetting : 300;
 
-  useEffect(() => { getState().then(setWorld).catch((e: Error) => setError(e.message)); }, []);
-  const advance = useCallback(async () => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    try { const state = await step(); setWorld(state); if (state.complete) setRunning(false); setError(''); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); setRunning(false); }
-    finally { inFlight.current = false; setBusy(false); }
-  }, []);
-  const seconds = Number(interval);
-  const validInterval = interval.trim() !== '' && Number.isFinite(seconds) && seconds > 0;
+function App() {
+  const [scenes, setScenes] = useState<Scene[]>([]);
+  const [selection, setSelection] = useState<Bounds | null>(null);
+  const [view, setView] = useState<MapView | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
+  const [message, setMessage] = useState('');
+  const [listError, setListError] = useState('');
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    if (!running || !validInterval || busy) return;
-    const timer = window.setTimeout(advance, seconds * 1000);
-    return () => window.clearTimeout(timer);
-  }, [running, validInterval, seconds, busy, advance]);
+    listScenes().then(setScenes).catch(() => {
+      setListError('Saved scenes could not be loaded. Check that the local API is running.');
+    }).finally(() => setLoading(false));
+  }, []);
+
+  const onDraw = useCallback((bounds: Bounds) => {
+    setSelection(bounds);
+    setDrawing(false);
+    setEditing(true);
+  }, []);
+
+  function clear() {
+    setSelection(null);
+    setDrawing(false);
+    setEditing(false);
+    setName('');
+    setDuplicate(false);
+    setMessage('');
+  }
+
+  function reopen(scene: Scene) {
+    clear();
+    const [west, south, east, north] = scene.bbox;
+    const bounds = { west, south, east, north };
+    setSelection(bounds);
+    setView({ bounds });
+    setMessage(`Showing ${scene.properties.name}.`);
+  }
+
+  async function save(replace = false) {
+    if (!selection || !name.trim() || busy) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      await saveScene(name.trim(), selection, replace);
+      setEditing(false);
+      setDuplicate(false);
+      setMessage(`Saved ${name.trim()}.`);
+      try {
+        setScenes(await listScenes());
+        setListError('');
+      } catch {
+        setListError('Scene saved. Reload the page to refresh the saved scenes list.');
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) setDuplicate(true);
+      else setMessage(error instanceof Error ? error.message : 'Could not save the scene.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void save();
+  }
 
   return <main>
-    <header><h1>Wildfire viewer</h1></header>
-    <section className="panel" aria-label="Simulation controls">
-      <div className="status"><div><span>WORLD</span><strong>{world?.name ?? 'Loading…'}</strong></div><div><span>TURN</span><strong aria-live="polite">{world?.turn ?? '—'}</strong></div></div>
-      <div className="controls"><button onClick={advance} disabled={!world || world.complete || running || busy}>Step</button><button onClick={() => setRunning(true)} disabled={!world || world.complete || running || busy || !validInterval}>Run</button><button className="secondary" onClick={() => setRunning(false)} disabled={!running}>Pause</button><label>Interval (seconds)<input type="number" min="0.01" step="0.1" value={interval} onChange={e => setIntervalValue(e.target.value)} /></label></div>
-      {!validInterval && <p className="error">Enter an interval greater than zero.</p>}
-      {error && <p className="error" role="alert">{error} — check that the API is running.</p>}
-    </section>
-    <section className="panel map-panel" aria-label="World map"><div className="map-heading"><h2>World map</h2><div className="legend"><span><i className="swatch empty" />Clear</span><span><i className="swatch fire" />Fire</span><span><i className="swatch truck" />Truck</span><span><i className="swatch burned" />Burned</span></div></div>
-      {world && <div className="map-scroll"><div className="grid" role="grid" aria-label={`${world.name}, turn ${world.turn}`} style={{ gridTemplateColumns: `repeat(${world.grid[0]?.length ?? 0}, 1fr)` }}>{world.grid.flatMap((row, r) => row.map((cell, c) => { const kind = cell === 'f' ? 'fire' : cell === 'T' ? 'truck' : cell === 'x' ? 'burned' : cell === ' ' || cell === '=' ? 'empty' : 'other'; return <div role="gridcell" aria-label={`Row ${r + 1}, column ${c + 1}: ${kind === 'other' ? cell : kind}`} title={`Row ${r + 1}, column ${c + 1}: ${kind === 'other' ? cell : kind}`} className={`cell ${kind}`} key={`${r}-${c}`}>{kind === 'truck' ? 'T' : kind === 'other' ? cell : ''}</div>; }))}</div></div>}
-    </section>
+    <header><h1>Disaster Agent Sim</h1></header>
+    <div className="layout">
+      <section className="workspace" aria-label="Scene workspace">
+        <PlaceSearch debounceMs={debounceMs} onPlace={place => setView({ place })} />
+        <div className="toolbar">
+          <button disabled={busy} aria-pressed={drawing} onClick={() => {
+            if (drawing) setDrawing(false);
+            else { clear(); setDrawing(true); }
+          }}>{drawing ? 'Cancel drawing' : 'Draw rectangle'}</button>
+          <button className="secondary" disabled={!selection || busy} onClick={clear}>Clear selection</button>
+          {drawing && <span role="status">Drag between opposite corners.</span>}
+        </div>
+        <SceneMap drawing={drawing} selection={selection} view={view} onDraw={onDraw} />
+        <div className="map-footer"><a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a></div>
+        {editing && <form className="save-panel" onSubmit={submit}>
+          <label htmlFor="scene-name">Scene name</label>
+          <div className="input-row">
+            <input id="scene-name" value={name} maxLength={100} disabled={busy} onChange={event => {
+              setName(event.target.value);
+              setDuplicate(false);
+              setMessage('');
+            }} />
+            <button disabled={busy || !name.trim() || duplicate}>Save</button>
+          </div>
+          {duplicate && <div className="conflict">
+            <p role="alert">A scene with this name already exists. Enter a different name or replace the saved boundary.</p>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void save(true)}>Replace existing scene</button>
+          </div>}
+        </form>}
+        {message && <p role="status">{message}</p>}
+      </section>
+      <aside aria-labelledby="saved-title">
+        <h2 id="saved-title">Saved scenes</h2>
+        {listError ? <p role="alert">{listError}</p> : loading ? <p>Loading scenes…</p> :
+          scenes.length === 0 && <p>Draw and save a rectangle to add a scene.</p>}
+        <ul className="scene-list">
+          {scenes.map(scene => {
+            const [west, south, east, north] = scene.bbox;
+            return <li key={scene.properties.name}><button disabled={busy} onClick={() => reopen(scene)}>
+              <strong>{scene.properties.name}</strong>
+              <span>Lat {((south + north) / 2).toFixed(5)} · Lon {((west + east) / 2).toFixed(5)}</span>
+            </button></li>;
+          })}
+        </ul>
+      </aside>
+    </div>
   </main>;
 }
 

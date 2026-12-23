@@ -1,5 +1,7 @@
 # Active priorities
 
+- #TODO (priority 1) Set up the local `.env` with a LocationIQ API token and verify live place search and autocomplete.
+
 > (milestone 3 <- after this one): 
 > Including LLM agents for the actual testing of these geospatial agents in simulated scenarios, benchmarking on average case, figuring out the best representation that allows these agents to reason about the world and perform their best, and perhaps the introduction of MCP tools on the map world to begin to make measured/informed decisions and even perform live analyses (each analysis has a time unit cost).
 

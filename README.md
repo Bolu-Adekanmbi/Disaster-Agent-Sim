@@ -20,24 +20,33 @@ A blank world has an empty grid until `world.generate_world(...)` is called. The
 
 `world.save(filename)` writes the current grid as CSV under `saved_worlds` in the project directory, creating the folder if needed. The filename must end in `.csv` and cannot include a directory. Saving an existing filename overwrites it. A blank world cannot be saved. Load a saved grid with `World("Experiment", "saved_worlds/test2.csv")`.
 
-## Local browser viewer
+## Local scene map
 
-The viewer runs one local simulation. Python owns the world and turn state; the browser requests and displays snapshots. Step and Run advance fire spread one turn at a time. Truck actions and suppression are not implemented yet.
+The viewer opens in Paradise, California. Pan or zoom to a location, or find it with place search. Choose **Draw rectangle**, drag across the area, then name and save the scene. **Clear selection** removes the rectangle from the map. Select a saved scene from the sidebar to show and zoom to its full boundary. If the name already exists, enter another name or select **Replace existing scene**.
 
-Requires Python 3 and Node.js 18 or newer. From the project directory:
+The backend stores one GeoJSON Polygon feature per scene in `saved_scenes/`. This folder is local and ignored by Git. It survives app restarts and contains geographic boundaries and scene names.
+
+Requires Python 3 and Node.js 20 or newer. From the project root:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-viewer.txt
-cd viewer
-npm install
-cd ..
 python viewer_api.py
 ```
 
-In a second terminal, run `cd viewer && npm run dev` and open the local URL printed by Vite. The API listens on `127.0.0.1:8000`; Vite forwards `/api` requests to it. The default world is generated at API startup. To view an existing CSV instead, start the API with `python viewer_api.py --world saved_worlds/test2.csv`. Restart the API to start a new simulation. Run advances after each completed request at the chosen interval (0.5 seconds by default); Pause prevents further requests, while an already requested turn may finish.
+In a second terminal:
 
-Fire spread defaults to a 0.1 chance per eligible burning cell per turn. Each successful cell ignites one randomly selected adjacent empty cell; newly ignited cells wait until the next turn. Fire remains burning, and trucks, burned cells (`x`), and other nonempty cells cannot ignite. Grid edges are valid cells.
+```sh
+cd viewer
+npm ci
+npm run dev
+```
 
-For reproducible spread from a saved world, start the API with, for example, `python viewer_api.py --world saved_worlds/test2.csv --seed 42 --fire-spread-probability 0.1`. The probability is a number from 0 to 1. In Python, use `Simulator(seed=42, fire_spread_probability=0.1)` and call `wildfire_step()` once per turn; the probability may also be changed using `simulator.fire_spread_probability`. The seed controls spread, not random generation of the initial world.
+Open the local URL printed by Vite. The backend listens on `127.0.0.1:8000`.
+
+For place search, [sign up for LocationIQ](https://locationiq.com/pricing), then copy an access token from your LocationIQ dashboard. Copy `.env.example` to `.env` in the project root, set `LOCATIONIQ_TOKEN` to your token, and restart the Python backend. An environment variable set outside the file takes precedence. The real `.env` is ignored by Git. The map, drawing, and saved scenes work without a token.
+
+Search suggestions start after three non-whitespace characters and a 300 ms pause. To change the delay, set `VITE_SEARCH_DEBOUNCE_MS` in the environment that starts Vite. Enter or **Search** submits immediately. The backend applies local limits matching the [LocationIQ free tier](https://locationiq.com/pricing). Provider quotas also apply if the token is shared. The map uses [public OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) for the current viewport with browser caching. Saving a boundary does not download tiles.
+
+Run the Python suite with `make test PYTHON=.venv/bin/python`. From `viewer/`, run `npm run build` and `npx playwright install chromium` followed by `npx playwright test`. Browser tests intercept tile and API requests. Python API tests use temporary storage and mocked LocationIQ responses.

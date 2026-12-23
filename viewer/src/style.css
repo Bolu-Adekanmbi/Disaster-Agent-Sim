@@ -1,11 +1,38 @@
-:root { font-family: system-ui, sans-serif; color: #252525; background: #f7f7f6; font-synthesis: none; }
+:root {
+  font-family: system-ui, sans-serif;
+  color: #17232f;
+  background: #f7f8fa;
+  font-synthesis: none;
+}
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 1100px; margin: auto; padding: 42px 24px; }
-header { margin-bottom: 28px; } h1 { font-size: 2.4rem; margin: 5px 0; letter-spacing: -.04em; } header p, .note { color: #666666; } .eyebrow { color: #9a4e2e; font-size: .75rem; font-weight: 700; letter-spacing: .18em; }
-.panel { background: #ffffff; border: 1px solid #ddddda; border-radius: 12px; padding: 22px; margin-bottom: 20px; }
-.status { display: flex; gap: 65px; margin-bottom: 22px; } .status span { display: block; color: #666666; font-size: .7rem; letter-spacing: .12em; } .status strong { display: block; margin-top: 5px; font-size: 1.25rem; }
-.controls { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; } button, input { border-radius: 6px; font: inherit; } button { border: 0; padding: 10px 22px; color: #ffffff; background: #333333; font-weight: 700; cursor: pointer; } button.secondary { color: #252525; background: #e5e5e3; } button:disabled { opacity: .45; cursor: default; } label { display: grid; gap: 5px; margin-left: 10px; color: #555555; font-size: .8rem; } input { width: 110px; padding: 8px; border: 1px solid #aaaaaa; background: #f7f7f6; color: #252525; } .note { font-size: .85rem; margin: 18px 0 0; } .error { color: #a12c1e; }
-.map-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; } h2 { margin: 0; font-size: 1.1rem; } .legend { display: flex; gap: 16px; font-size: .8rem; color: #555555; } .legend span { display: flex; align-items: center; gap: 6px; } .swatch { width: 12px; height: 12px; border-radius: 3px; } .map-scroll { overflow: auto; } .grid { display: grid; gap: 2px; min-width: 500px; } .cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 2px; font-weight: 800; font-size: clamp(.7rem, 2vw, 1.1rem); } .empty { background: #e7e7e4; } .fire { background: #e26a3e; } .truck { background: #e9d5a2; color: #423a27; } .other { background: #b8b8b3; }
-
-.burned { background: #514943; color: #eee4d6; }
+main { max-width: 1440px; margin: auto; padding: 24px; }
+h1 { font-size: 1.65rem; margin: 0 0 20px; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 290px); gap: 16px; align-items: start; }
+.workspace, aside { border: 1px solid #d8dee5; border-radius: 10px; background: #fff; padding: 16px; }
+button, input { font: inherit; border: 1px solid #bac5d1; border-radius: 6px; padding: 8px 12px; }
+button { cursor: pointer; background: #195293; color: #fff; font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+button.secondary { color: #25374a; background: #fff; }
+button[aria-pressed="true"] { background: #123b68; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #145da6; outline-offset: 2px; }
+label { display: block; margin-bottom: 5px; font-weight: 600; }
+.input-row { display: flex; gap: 8px; }
+input { min-width: 0; flex: 1; color: #17232f; }
+a { color: #174f8e; }
+.provider, .map-footer { display: block; font-size: .82rem; margin-top: 6px; }
+.search p, aside p, .toolbar span { color: #47576a; font-size: .9rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 10px; }
+.map { height: clamp(340px, 61vh, 660px); border: 1px solid #becbd8; border-radius: 6px; background: #e9edf1; }
+.map[data-drawing="true"] { cursor: crosshair; touch-action: none; }
+.save-panel { margin-top: 14px; max-width: 470px; padding: 12px; border: 1px solid #d8dee5; border-radius: 6px; }
+.conflict p { color: #8c321e; }
+.results, .scene-list { list-style: none; margin: 6px 0; padding: 0; }
+.results button, .scene-list button { text-align: left; color: #19324d; background: #fff; width: 100%; margin-bottom: 5px; overflow-wrap: anywhere; }
+.results button:hover, .scene-list button:hover { background: #eff5fc; }
+.scene-list span { display: block; font-size: .8rem; font-weight: 400; margin-top: 4px; }
+@media (max-width: 760px) {
+  main { padding: 12px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

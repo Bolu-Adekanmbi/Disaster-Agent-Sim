@@ -1,5 +1,7 @@
 # Simulator and viewer
 
+This describes the milestone 1 grid viewer. For the planned map-based viewer, see [Map-Viewer.md](Map-Viewer.md).
+
 Use Python's World and Simulator for the simulation state and logic, with a FastAPI API for requests from a TypeScript/React browser viewer. The viewer renders the current world and relevant information such as the turn count. When the user clicks Step, the viewer requests one turn; the API calls the simulator and returns the updated state for the viewer to display.
 
 Start with a local viewer and one simulation. The viewer redraws after each completed turn. Follow single-step controls with Run at a modifiable interval (0.5 seconds by default) and Pause.

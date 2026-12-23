@@ -24,6 +24,8 @@ Raw (expanding) thoughts: The main focus for now is getting the 2D realistic map
 
 7. Overlaying the fire spread map with the world itself, and the representation on the web viewer as to how the fire is spreading and how that looks like
 
-8. Later idea — infinite view and dynamic loading: Consider loading additional map chunks outside the original scene so movement and viewing feel smooth. Keep the original scene available, and explore converting and enriching neighboring chunks on demand or preloading them in stages or in parallel. For the initial experiments, showing the surrounding map without building it into traversable simulation space may be enough.
+8. Change README appropriately to match new implementation of how world generation happens, and also look for outdated files about implementations and goals and prune the old stuff so everything is aligned with the current app implementation.
 
-9. Later idea — scene selection refinements: Allow an existing rectangle to be moved or resized and explore other selection controls. For the initial viewer, drawing a rectangle and clearing it to start again is enough.
+9. Later idea — infinite view and dynamic loading: Consider loading additional map chunks outside the original scene so movement and viewing feel smooth. Keep the original scene available, and explore converting and enriching neighboring chunks on demand or preloading them in stages or in parallel. For the initial experiments, showing the surrounding map without building it into traversable simulation space may be enough.
+
+10. Later idea — scene selection refinements: Allow an existing rectangle to be moved or resized and explore other selection controls. For the initial viewer, drawing a rectangle and clearing it to start again is enough.

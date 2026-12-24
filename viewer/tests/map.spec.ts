@@ -101,6 +101,7 @@ test('trailing debounce, stale responses, Enter, Search, and selecting a suggest
   await expect(page.getByRole('button', { name: 'Chico result' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Para result' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Chico result' }).click();
+  await expect(page.locator('.leaflet-tile').first()).toHaveAttribute('src', /\/16\//);
   await page.clock.runFor(350);
   expect(calls).toEqual(['autocomplete:Para', 'autocomplete:Chico']);
   await input.fill('Oroville');

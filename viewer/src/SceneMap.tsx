@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Bounds, Place } from './api';
 
+const placeZoom = 30;
 const worldLimits = L.latLngBounds([-85.05112878, -180], [85.05112878, 180]);
 const rectangleStyle = { color: '#174a9a', fillColor: '#378afa', fillOpacity: 0.25, weight: 2, interactive: false };
 
@@ -10,7 +11,7 @@ export function leafletBounds(bounds: Bounds) {
   return L.latLngBounds([bounds.south, bounds.west], [bounds.north, bounds.east]);
 }
 
-export type MapView = { place: Place } | { bounds: Bounds };
+export type MapView = { place: Place; } | { bounds: Bounds; };
 
 export function SceneMap({ drawing, selection, view, onDraw }: {
   drawing: boolean;
@@ -52,7 +53,7 @@ export function SceneMap({ drawing, selection, view, onDraw }: {
 
   useEffect(() => {
     if (!view || !map.current) return;
-    if ('place' in view) map.current.setView([view.place.lat, view.place.lon], 13, { animate: false });
+    if ('place' in view) map.current.setView([view.place.lat, view.place.lon], placeZoom, { animate: false });
     else map.current.fitBounds(leafletBounds(view.bounds), { padding: [32, 32], maxZoom: 19, animate: false });
   }, [view]);
 

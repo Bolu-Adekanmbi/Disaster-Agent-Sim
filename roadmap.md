@@ -55,6 +55,10 @@ Build repeatable experiments around shared starting scenarios, controlled or rec
 
 ## Longer-term development
 
+- Explore splitting road connections between intersections into smaller segments so localized traffic, roadblocks, and changing conditions can affect different parts of a road. Initially, consider a constant traversal time for an entire directed connection.
+- Explore traffic lights at intersections, including their timing and how they affect when vehicles can proceed.
+- Explore more accurate road structures and connectivity, including overpasses, roads crossing at different elevations, and turn restrictions. Start with a simpler representation and revisit these complexities as the simulation develops.
+
 - Explore live data feeds and digital twins: monitor incoming information, map it into the current representation, update the situation and strategy, and present information and results in a dashboard.
 - Let people create and save scenarios, restart or replay simulations, test their own strategies, and share results. Recorded actions and stochastic changes would need to be captured or reproducible for faithful replay. Consider isolated simulations for different users.
 - After the map-based reasoning and experiments are developed, improve presentation and playability: explore pixel art, isometric or 3D views (super helpful link: https://wiki.openstreetmap.org/wiki/3D), extruded buildings, richer shapes, water and fire animation, and eventually more detailed physical interactions. These can help communicate and explore the work without being prerequisites for the core reasoning experiments.

@@ -1,6 +1,7 @@
 # Active priorities
 
 - #TODO Explore representing the road network as a graph: intersections as nodes and road segments as connections, with direction and other travel rules where the source data provides them. Consider how to retrieve roads inside a saved scene boundary and use the graph for truck traversal and routing in the simulated world.
+  - Follow-on subtask: Add building footprints as separate polygon-based objects after the initial road graph is fleshed out. Explore how to associate a building with an accessible road for future response and suppression: consider entrances, yards, pavements, and barriers, as well as spatial relationships between them. Combine a plausible access point with a position along a directed road edge where useful. A shared border with the building footprint alone may not capture access.
 
 > (milestone 3 <- after this one): 
 > Including LLM agents for the actual testing of these geospatial agents in simulated scenarios, benchmarking on average case, figuring out the best representation that allows these agents to reason about the world and perform their best, and perhaps the introduction of MCP tools on the map world to begin to make measured/informed decisions and even perform live analyses (each analysis has a time unit cost).

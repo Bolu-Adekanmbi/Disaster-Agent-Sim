@@ -2,6 +2,8 @@
 
 I want to see what OSMnx actually gives me before I decide how much work our World Builder needs to do. Use one small saved scene, print the graph in Python, and compare the unsimplified and simplified versions on the same map. This is a separate experiment before implementing the road stage.
 
+Open the [interactive notebook](OSMnx.ipynb) in JupyterLab or VS Code to run the experiments one cell at a time. Start with the offline example, then turn on the live download for a small scene. The steps below are also available as a plain Python reference.
+
 ## Set up a scratch environment
 
 Use a separate Python environment or notebook so the experiment does not change the app's dependencies. Install `osmnx` and `matplotlib` there. Start with a small saved rectangle, ideally one with a curved road, a junction, and a one-way stretch. The download needs network access. Keep the same boundary and driving filter for both comparisons. OSMnx can cache the source responses locally.
